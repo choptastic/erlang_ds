@@ -203,6 +203,17 @@ get_file_line([
 get_file_line([_|T]) ->
     get_file_line(T).
 
+ds_syntax_rebar3_error_msg() ->
+    "Ensure the following are in your rebar.config:\n\n"
+    "{plugins, [\n"
+    "    erlang_ds\n"
+    "]}.\n\n"
+    "{provider_hooks, [\n"
+    "    {pre, [\n"
+    "        {compile, {ds_syntax, arrow}}\n"
+    "    ]}\n"
+    "]}.\n\n".
+
 %%====================================================================
 %% API functions
 %%====================================================================
@@ -212,7 +223,7 @@ parse_transform(Forms0, _Options) ->
         true ->
             Forms0;
         false ->
-            logger:error("The ds_syntax parse_transform will not work without it being included as a rebar3 plugin and provider."),
+            logger:error("The ds_syntax parse_transform will not work without it being included as a rebar3 plugin and provider. ~n~n~s", [ds_syntax_rebar3_error_msg()]),
             exit(1)
     end.
    % io:format("Applying PT~n"),
