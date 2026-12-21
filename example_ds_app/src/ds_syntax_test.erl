@@ -12,6 +12,7 @@
 -record(rec, {field}).
 
 go() ->
+    io:format("Testing ds_syntax parse_transform...~n"),
     DS = #{a=>4, b=>10, c=>45, d=>96, "string"=>"whatever", {tuple}=>{tuple_value}},
     PL = maps:to_list(DS),
     C = c,
@@ -108,6 +109,7 @@ go() ->
                     DS->c
             end
     end,
+<<<<<<< HEAD
 
     %% Additional coverage, one function per area.
     key_form_tests(),
@@ -116,6 +118,9 @@ go() ->
     macro_tests(),
     token_tests(),
 
+=======
+    io:format("...Standard tests passed.~n"),
+>>>>>>> b31de6b178a62f4fe9f5149cf95f9a42720c4aed
     ok.
 
 %%====================================================================
