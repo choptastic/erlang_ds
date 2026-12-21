@@ -1,5 +1,10 @@
 # Erlang DS Changelog
 
+## 0.4.5
+
+- Add a pile more tests
+- Improve error message when the rebar3 rules are missing.
+
 ## 0.4.4
 
 - Improve `ds_syntax` to work even if the parse transform attribute is set in

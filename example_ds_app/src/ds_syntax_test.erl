@@ -9,10 +9,27 @@
 %% `?GET(DS, [a,b])` correctly selects ds:get_list/2 (see macro_tests/0).
 -define(GET(Obj, Key), Obj->Key).
 
+%% For testing if the syntax is used as the argument of a macro
+-define(MACRO_BODY(X), X).
+
+-define(PRINT_FUN, io:format("...~p~n",[?FUNCTION_NAME])).
+
 -record(rec, {field}).
+
 
 go() ->
     io:format("Testing ds_syntax parse_transform...~n"),
+    core_tests(),
+    key_form_tests(),
+    expression_position_tests(),
+    control_flow_tests(),
+    macro_tests(),
+    token_tests(),
+    io:format("...Standard tests passed.~n"),
+    ok.
+
+core_tests() ->
+    ?PRINT_FUN,
     DS = #{a=>4, b=>10, c=>45, d=>96, "string"=>"whatever", {tuple}=>{tuple_value}},
     PL = maps:to_list(DS),
     C = c,
@@ -108,20 +125,10 @@ go() ->
                 x==K->
                     DS->c
             end
-    end,
-<<<<<<< HEAD
+    end.
 
-    %% Additional coverage, one function per area.
-    key_form_tests(),
-    expression_position_tests(),
-    control_flow_tests(),
-    macro_tests(),
-    token_tests(),
 
-=======
-    io:format("...Standard tests passed.~n"),
->>>>>>> b31de6b178a62f4fe9f5149cf95f9a42720c4aed
-    ok.
+
 
 %%====================================================================
 %% Lookup data used by the tests below. Deliberately includes keys of
@@ -150,6 +157,7 @@ ds_data() ->
 %% Keys: every shape a single key can take, plus the missing-key default.
 %%====================================================================
 key_form_tests() ->
+    ?PRINT_FUN,
     DS = ds_data(),
     PL = maps:to_list(DS),
 
@@ -210,6 +218,7 @@ key_form_tests() ->
 %% not just as a standalone statement.
 %%====================================================================
 expression_position_tests() ->
+    ?PRINT_FUN,
     DS = ds_data(),
 
     %% as an argument to a call
@@ -282,6 +291,7 @@ expression_position_tests() ->
 %% a `Var ->` that ends a clause head is *not* turned into a lookup.
 %%====================================================================
 control_flow_tests() ->
+    ?PRINT_FUN,
     DS = ds_data(),
 
     %% a case whose clause pattern ends in a variable, followed by a lookup
@@ -350,6 +360,7 @@ control_flow_tests() ->
 %% bracket that selects get_list/2 is the one at the *call* site.
 %%====================================================================
 macro_tests() ->
+    ?PRINT_FUN,
     DS = ds_data(),
 
     1 = ?GET(DS, a),
@@ -367,6 +378,9 @@ macro_tests() ->
             _ -> ?GET(DS, a)
         end,
 
+    %% As a macro body
+    1 = ?MACRO_BODY(DS->a),
+    [1] = ?MACRO_BODY(DS->[a]),
     ok.
 
 %%====================================================================
@@ -375,6 +389,7 @@ macro_tests() ->
 %% Erlang source (such as a non-variable on the left of ->).
 %%====================================================================
 token_tests() ->
+    ?PRINT_FUN,
     %% Obj->Key becomes ds:get(Obj, Key)
     arrow_equiv("Obj->key.", "ds:get(Obj, key)."),
 
