@@ -2,6 +2,8 @@
 
 ## 0.4.5
 
+- Fix a bug in `ds_syntax` where `case DS->x of ` would fail to be interpreted
+  correctly.
 - Add a pile more tests
 - Improve error message when the rebar3 rules are missing.
 

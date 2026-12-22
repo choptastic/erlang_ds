@@ -326,19 +326,45 @@ save_tokens(_, _) ->
     ok.
 -endif.
 
+add_open_to_block(Tok) ->
+    list_to_atom("open_" ++ atom_to_list(Tok)).
+
+remove_open_from_block(Tok) ->
+    "open_" ++ Tok2 = atom_to_list(Tok),
+    list_to_atom(Tok2).
 
 arrow(Tokens) ->
     arrow([], Tokens).
 
-arrow(Stack, [V={var, _, _}, {'->', _} | Rest]) -> %when Stack==[];
+arrow(Stack, [V={var, _, Var}, {'->', _} | Rest]) when Var =/= '_' -> %when Stack==[];
                                                    %  hd(Stack)=/='if' ->
     ?pr(var_equals, V),
     {NewExpr, NewRest} = replace_arrow_arg(V, Rest),
     NewExpr ++ arrow(Stack, NewRest);
-arrow(Stack, [H={Tok,_}|Rest]) when Tok=='if';
-                                    Tok=='receive';
-                                    Tok=='case';
+arrow(Stack, [H={Tok,_}|Rest]) when Tok=='case';
                                     Tok=='try' ->
+    OpenBlock = add_open_to_block(Tok),
+    NewStack = [OpenBlock | Stack],
+    ?pr(stack, NewStack),
+    [H] ++ arrow(NewStack, Rest);
+arrow([Block | Stack], [H={'of', _}|Rest]) when Block=='open_case';
+                                                Block=='open_try' ->
+    NewBlock = remove_open_from_block(Block),
+    NewStack = [NewBlock | Stack],
+    ?pr(encountered_of, NewStack),
+    {Guard, NewRest} = capture_until('->', [], Rest),
+    [H] ++ Guard ++ arrow(NewStack, NewRest);
+arrow(['open_try' | Stack], [H={Tok, _}|Rest]) when Tok=='->';
+                                                    Tok=='catch'->
+    %% This is for the try X catch ... end,
+    %% now that w've encountered our first bare '->' after `try`, we can stop
+    %% looking for `of`, so we'll put `try` back on the stack to indicate that
+    %% we're still in a try expression overall
+    NewStack = ['try' | Stack],
+    ?pr(try_opening_ended, NewStack),
+    [H] ++ arrow(NewStack, Rest);
+arrow(Stack, [H={Tok,_}|Rest]) when Tok=='if';
+                                    Tok=='receive' ->
     NewStack = [Tok | Stack],
     ?pr(stack, NewStack),
     {Guard, NewRest} = capture_until('->', [], Rest),
@@ -426,7 +452,8 @@ capture_rest_of_expr(none, Captured, T=[{Tok,_}|_]) when Tok==',';
                                                              Tok==';';
                                                              Tok=='end';
                                                              Tok=='after';
-                                                             Tok=='catch' ->
+                                                             Tok=='catch';
+                                                             Tok=='of' ->
     ?pr(none, Tok),
     {Captured, T};
 capture_rest_of_expr(_CaptureType, Captured, T=[{'dot',_}|_]) ->

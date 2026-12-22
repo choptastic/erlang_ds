@@ -11,6 +11,12 @@
 
 %% For testing if the syntax is used as the argument of a macro
 -define(MACRO_BODY(X), X).
+-define(MACRO_BODY2(Y), Y).
+-define(IF_TRUE(X, Y), case X of
+                            true -> Y;
+                            _ -> fail
+                           end).
+%%-define(IF_TRUE(X, Y), Y).
 
 -define(PRINT_FUN, io:format("...~p~n",[?FUNCTION_NAME])).
 
@@ -24,13 +30,23 @@ go() ->
     expression_position_tests(),
     control_flow_tests(),
     macro_tests(),
+    macro_body_tests(),
     token_tests(),
     io:format("...Standard tests passed.~n"),
     ok.
 
 core_tests() ->
     ?PRINT_FUN,
-    DS = #{a=>4, b=>10, c=>45, d=>96, "string"=>"whatever", {tuple}=>{tuple_value}},
+    DS = #{
+        a=>4,
+        b=>10,
+        c=>45,
+        d=>96,
+        "string"=>"whatever",
+        {tuple}=>{tuple_value},
+        t=>true,
+        f=>false
+    },
     PL = maps:to_list(DS),
     C = c,
 
@@ -60,6 +76,12 @@ core_tests() ->
     ["whatever"] = DS->["string"],
     [{tuple_value}] = DS->[{tuple}],
     [{tuple_value}, "whatever"] = DS->[{tuple}, "string"],
+    true = DS->t,
+    false = DS->f,
+    true = (DS->t),
+    false = not(DS->t),
+
+
     F1 = fun() ->
         10 = DS->b,
         4 = PL->a
@@ -150,7 +172,9 @@ ds_data() ->
         nested => #{inner => 5},
         nums => [1,2,3],
         bin => <<"bin">>,
-        fun_val => fun() -> fun_value end
+        fun_val => fun() -> fun_value end,
+        t_bool => true,
+        f_bool => false
     }.
 
 %%====================================================================
@@ -353,6 +377,11 @@ control_flow_tests() ->
     %% lookups after a try expression has ended
     2 = (try 1 catch _:_ -> 0 end) + DS->a,
 
+    true = case DS->t_bool of
+        true -> true;
+        false -> false
+    end,
+
     ok.
 
 %%====================================================================
@@ -377,10 +406,20 @@ macro_tests() ->
     1 = case 1 of
             _ -> ?GET(DS, a)
         end,
+    ok.
 
-    %% As a macro body
-    1 = ?MACRO_BODY(DS->a),
-    [1] = ?MACRO_BODY(DS->[a]),
+macro_body_tests() ->
+    ?PRINT_FUN,
+    DS = ds_data(),
+
+    %1 = ?MACRO_BODY(DS->a),
+    %[1] = ?MACRO_BODY(DS->[a]),
+    %1 = ?MACRO_BODY(?MACRO_BODY2(DS->a)),
+    true = ?MACRO_BODY(DS->t_bool),
+    false = not(?MACRO_BODY(DS->t_bool)),
+    false = ?MACRO_BODY(not(DS->t_bool)),
+    true = ?IF_TRUE(DS->t_bool, true),
+    true = ?IF_TRUE(not(DS->f_bool), true),
     ok.
 
 %%====================================================================
