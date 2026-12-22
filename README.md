@@ -15,6 +15,7 @@ transition.
 ## Important Links
 
 - [Announcement on the Erlang Forums](https://erlangforums.com/t/2813)
+- [Codeberg](https://codeberg.org/choptastic/
 - [Github](https://github.com/choptastic/erlang_ds)
 - [Hex](https://hex.pm/packages/erlang_ds)
 
@@ -496,6 +497,18 @@ Constructive feedback and pull requests are heartily welcomed.
 
 **PULL REQUESTS ARE WELCOMED**
 
+## TO DO List (TODO)
+
+- Add support for setting using the `->` syntax.  Examples would be:
+
+```erlan
+DS2 = DS->{key=>Value},
+%% DS2 = ds:set(DS, [{key, Value]}),
+
+DS3 = DS->{key1=>Val1, key2=>Val2},
+%% DS2 = ds:set(DS, [{key1, Val1}, {key2, Val2}]),
+```
+
 ## Additional Notes
 
 Formerly known as `sigma_proplist`, Erlang DS originated from [Sigma Star
@@ -504,6 +517,7 @@ refashioned to support more data structures, resulting in the Erlang DS we have
 today.
 
 Currently, the syntax-highlighting is dependent on [meck 0.9.2](https://github.com/eproxus/meck). The newest versions crash. This is being looked into.
+
 
 ## Versions
 
