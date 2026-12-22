@@ -412,9 +412,9 @@ macro_body_tests() ->
     ?PRINT_FUN,
     DS = ds_data(),
 
-    %1 = ?MACRO_BODY(DS->a),
-    %[1] = ?MACRO_BODY(DS->[a]),
-    %1 = ?MACRO_BODY(?MACRO_BODY2(DS->a)),
+    1 = ?MACRO_BODY(DS->a),
+    [1] = ?MACRO_BODY(DS->[a]),
+    1 = ?MACRO_BODY(?MACRO_BODY2(DS->a)),
     true = ?MACRO_BODY(DS->t_bool),
     false = not(?MACRO_BODY(DS->t_bool)),
     false = ?MACRO_BODY(not(DS->t_bool)),
