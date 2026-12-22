@@ -1,6 +1,6 @@
 # Erlang DS Changelog
 
-## 0.4.5
+## 0.4.5 (in progress)
 
 - Fix a bug in `ds_syntax` where `case DS->x of ` would fail to be interpreted
   correctly.
